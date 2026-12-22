@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.trade.mapper.InboundMapper">
+
+    <resultMap id="BaseResultMap" type="com.trade.entity.Inbound">
+        <id property="id" column="id"/>
+        <result property="date" column="biz_date"/>
+        <result property="vessel" column="vessel"/>
+        <result property="goodsName" column="goods_name"/>
+        <result property="quantity" column="quantity"/>
+        <result property="unitPrice" column="unit_price"/>
+        <result property="amount" column="amount"/>
+        <result property="settledAmount" column="settled_amount"/>
+        <result property="remark" column="remark"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <sql id="whereClause">
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (vessel LIKE CONCAT('%', #{keyword}, '%')
+                OR goods_name LIKE CONCAT('%', #{keyword}, '%')
+                OR remark LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="dateFrom != null">AND biz_date &gt;= #{dateFrom}</if>
+            <if test="dateTo != null">AND biz_date &lt;= #{dateTo}</if>
+            <if test="vessel != null and vessel != ''">AND vessel = #{vessel}</if>
+            <if test="goodsName != null and goodsName != ''">AND goods_name = #{goodsName}</if>
+        </where>
+    </sql>
+
+    <select id="selectByQuery" resultMap="BaseResultMap">
+        SELECT * FROM inbound
+        <include refid="whereClause"/>
+        ORDER BY biz_date DESC, id DESC
+        <if test="offset != null and size != null">LIMIT #{offset}, #{size}</if>
+    </select>
+
+    <select id="countByQuery" resultType="int">
+        SELECT COUNT(1) FROM inbound
+        <include refid="whereClause"/>
+    </select>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT * FROM inbound WHERE id = #{id}
+    </select>
+
+    <insert id="insert" parameterType="com.trade.entity.Inbound" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO inbound (biz_date, vessel, goods_name, quantity, unit_price, amount, settled_amount, remark)
+        VALUES (#{date}, #{vessel}, #{goodsName}, #{quantity}, #{unitPrice}, #{amount}, #{settledAmount}, #{remark})
+    </insert>
+
+    <update id="updateById" parameterType="com.trade.entity.Inbound">
+        UPDATE inbound
+        SET biz_date = #{date}, vessel = #{vessel}, goods_name = #{goodsName},
+            quantity = #{quantity}, unit_price = #{unitPrice}, amount = #{amount},
+            settled_amount = #{settledAmount}, remark = #{remark},
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM inbound WHERE id = #{id}
+    </delete>
+
+    <insert id="batchInsert">
+        INSERT INTO inbound (biz_date, vessel, goods_name, quantity, unit_price, amount, settled_amount, remark) VALUES
+        <foreach collection="list" item="item" separator=",">
+            (#{item.date}, #{item.vessel}, #{item.goodsName}, #{item.quantity}, #{item.unitPrice},
+             #{item.amount}, #{item.settledAmount}, #{item.remark})
+        </foreach>
+    </insert>
+</mapper>

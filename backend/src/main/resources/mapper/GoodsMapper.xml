@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.trade.mapper.GoodsMapper">
+
+    <resultMap id="BaseResultMap" type="com.trade.entity.Goods">
+        <id property="id" column="id"/>
+        <result property="category" column="category"/>
+        <result property="subCategory" column="sub_category"/>
+        <result property="name" column="name"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <sql id="whereClause">
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (category LIKE CONCAT('%', #{keyword}, '%')
+                OR sub_category LIKE CONCAT('%', #{keyword}, '%')
+                OR name LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="category != null and category != ''">AND category = #{category}</if>
+            <if test="subCategory != null and subCategory != ''">AND sub_category = #{subCategory}</if>
+        </where>
+    </sql>
+
+    <select id="selectByQuery" resultMap="BaseResultMap">
+        SELECT * FROM goods
+        <include refid="whereClause"/>
+        ORDER BY id DESC
+        <if test="offset != null and size != null">LIMIT #{offset}, #{size}</if>
+    </select>
+
+    <select id="countByQuery" resultType="int">
+        SELECT COUNT(1) FROM goods
+        <include refid="whereClause"/>
+    </select>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT * FROM goods WHERE id = #{id}
+    </select>
+
+    <insert id="insert" parameterType="com.trade.entity.Goods" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO goods (category, sub_category, name)
+        VALUES (#{category}, #{subCategory}, #{name})
+    </insert>
+
+    <update id="updateById" parameterType="com.trade.entity.Goods">
+        UPDATE goods
+        SET category = #{category}, sub_category = #{subCategory}, name = #{name},
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM goods WHERE id = #{id}
+    </delete>
+
+    <insert id="batchInsert">
+        INSERT INTO goods (category, sub_category, name) VALUES
+        <foreach collection="list" item="item" separator=",">
+            (#{item.category}, #{item.subCategory}, #{item.name})
+        </foreach>
+    </insert>
+</mapper>

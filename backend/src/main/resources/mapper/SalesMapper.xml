@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.trade.mapper.SalesMapper">
+
+    <resultMap id="BaseResultMap" type="com.trade.entity.Sales">
+        <id property="id" column="id"/>
+        <result property="customerName" column="customer_name"/>
+        <result property="goodsName" column="goods_name"/>
+        <result property="quantity" column="quantity"/>
+        <result property="document" column="document"/>
+        <result property="amount" column="amount"/>
+        <result property="paid" column="paid"/>
+        <result property="paymentDate" column="payment_date"/>
+        <result property="remark" column="remark"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <sql id="whereClause">
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (customer_name LIKE CONCAT('%', #{keyword}, '%')
+                OR goods_name LIKE CONCAT('%', #{keyword}, '%')
+                OR document LIKE CONCAT('%', #{keyword}, '%')
+                OR remark LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="customerName != null and customerName != ''">AND customer_name = #{customerName}</if>
+            <if test="goodsName != null and goodsName != ''">AND goods_name = #{goodsName}</if>
+            <if test="paid != null">AND paid = #{paid}</if>
+            <if test="dateFrom != null">AND payment_date &gt;= #{dateFrom}</if>
+            <if test="dateTo != null">AND payment_date &lt;= #{dateTo}</if>
+        </where>
+    </sql>
+
+    <select id="selectByQuery" resultMap="BaseResultMap">
+        SELECT * FROM sales
+        <include refid="whereClause"/>
+        ORDER BY id DESC
+        <if test="offset != null and size != null">LIMIT #{offset}, #{size}</if>
+    </select>
+
+    <select id="countByQuery" resultType="int">
+        SELECT COUNT(1) FROM sales
+        <include refid="whereClause"/>
+    </select>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT * FROM sales WHERE id = #{id}
+    </select>
+
+    <insert id="insert" parameterType="com.trade.entity.Sales" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sales (customer_name, goods_name, quantity, document, amount, paid, payment_date, remark)
+        VALUES (#{customerName}, #{goodsName}, #{quantity}, #{document}, #{amount}, #{paid}, #{paymentDate}, #{remark})
+    </insert>
+
+    <update id="updateById" parameterType="com.trade.entity.Sales">
+        UPDATE sales
+        SET customer_name = #{customerName}, goods_name = #{goodsName}, quantity = #{quantity},
+            document = #{document}, amount = #{amount}, paid = #{paid},
+            payment_date = #{paymentDate}, remark = #{remark},
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM sales WHERE id = #{id}
+    </delete>
+
+    <insert id="batchInsert">
+        INSERT INTO sales (customer_name, goods_name, quantity, document, amount, paid, payment_date, remark) VALUES
+        <foreach collection="list" item="item" separator=",">
+            (#{item.customerName}, #{item.goodsName}, #{item.quantity}, #{item.document},
+             #{item.amount}, #{item.paid}, #{item.paymentDate}, #{item.remark})
+        </foreach>
+    </insert>
+</mapper>
